@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #f6f0e9;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      .room {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        object-fit: cover;
+        opacity: 0;
+        transform-origin: 50% 55%;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Lent fondu enchaîné entre quatre pièces bordelaises mises en scène par Valoriser Vendre.
+         Film sans texte, bouclé, utilisé en fond du premier écran du site. -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="24"
+      data-width="1920"
+      data-height="1080"
+    >
+      <img id="r1" class="clip room" src="assets/room1.jpg" alt="" data-start="0" data-duration="24" data-track-index="0" />
+      <img id="r2" class="clip room" src="assets/room2.jpg" alt="" data-start="0" data-duration="24" data-track-index="1" />
+      <img id="r3" class="clip room" src="assets/room3.jpg" alt="" data-start="0" data-duration="24" data-track-index="2" />
+      <img id="r4" class="clip room" src="assets/room4.jpg" alt="" data-start="0" data-duration="24" data-track-index="3" />
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const HOLD = 6; // seconds per room, fade included
+      const FADE = 1.6;
+      const rooms = ["#r1", "#r2", "#r3", "#r4"];
+
+      // first room is on screen at t=0 so the loop seam is invisible
+      tl.set("#r1", { opacity: 1, scale: 1 }, 0);
+
+      rooms.forEach((sel, i) => {
+        const start = i * HOLD; // moment the room is fully visible
+        const z = { zIndex: i + 1 };
+        tl.set(sel, z, 0);
+        if (i > 0) {
+          tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: "sine.inOut" }, start - FADE);
+        }
+        // slow push in, like a step forward in the room
+        tl.fromTo(
+          sel,
+          { scale: 1.0, xPercent: 0 },
+          { scale: 1.075, xPercent: i % 2 ? -1.2 : 1.2, duration: HOLD + FADE, ease: "none" },
+          Math.max(0, start - FADE),
+        );
+      });
+
+      // last fade brings room 1 back on top, framed exactly as at t=0
+      tl.set("#r1", { zIndex: 10, scale: 1, xPercent: 0 }, 24 - FADE);
+      tl.fromTo("#r1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: "sine.inOut", immediateRender: false }, 24 - FADE);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
